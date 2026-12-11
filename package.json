@@ -3,6 +3,7 @@
   "type": "module",
   "version": "0.1.1",
   "private": true,
+  "license": "MIT",
   "description": "Editor local de páginas tipo Linktree con estética Steam.",
   "author": "DraVoryn",
   "homepage": "https://github.com/DraVoryn/Perfil-Studio",
