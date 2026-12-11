@@ -1,0 +1,52 @@
+appId: com.doraimonuwu.perfilstudio
+productName: Perfil Studio
+copyright: Perfil Studio
+
+directories:
+  output: release
+  buildResources: build
+
+asar: false
+compression: normal
+
+files:
+  - package.json
+  - electron/**
+  - tools/**
+  - src/**
+  - public/**
+  - dist/**
+  - perfiles/**
+  - functions/**
+  - astro.config.mjs
+  - tsconfig.json
+  - '!release/**'
+  - '!**/*.map'
+  - '!**/.astro/**'
+  - 'node_modules/astro/templates/**'
+
+extraMetadata:
+  main: electron/main.mjs
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: portable
+      arch: [x64]
+    - target: nsis
+      arch: [x64]
+
+portable:
+  artifactName: Perfil-Studio-Portatil-${version}.exe
+
+nsis:
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Perfil Studio
+  artifactName: Perfil-Studio-Instalador-${version}.exe

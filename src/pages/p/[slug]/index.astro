@@ -1,0 +1,27 @@
+---
+import { readProfiles } from '../../../lib/profiles';
+
+export function getStaticPaths() {
+  const profiles = readProfiles().filter((profile) => !profile.isDefault);
+  return profiles.map((profile) => ({
+    params: { slug: profile.slug },
+    props: { lang: profile.config.meta.defaultLang },
+  }));
+}
+
+const lang = Astro.props.lang as string;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Redirigiendo…</title>
+    <meta http-equiv="refresh" content={`0;url=/${lang}/`} />
+  </head>
+  <body>
+    <a href={`/${lang}/`}>Continuar / Continue</a>
+  </body>
+</html>

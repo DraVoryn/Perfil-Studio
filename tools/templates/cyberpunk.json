@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "Cyberpunk",
+  "theme": {
+    "accent": "#00e5ff",
+    "accentText": "#001318",
+    "background": "#05060f",
+    "cardColor": "#0a1020",
+    "cardOpacity": 0.66,
+    "cardBlur": 20,
+    "textColor": "#e8fbff",
+    "mutedColor": "#8fd8e6",
+    "borderColor": "#00e5ff",
+    "borderOpacity": 0.18,
+    "radius": 14,
+    "fontFamily": "'Segoe UI', ui-sans-serif, system-ui, sans-serif"
+  },
+  "background": {
+    "overlayColor": "#000000",
+    "overlayOpacity": 0.45,
+    "vignette": true,
+    "grain": true
+  }
+}

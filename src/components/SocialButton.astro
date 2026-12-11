@@ -1,0 +1,89 @@
+---
+import { brandIcons, genericIcons } from '../lib/icons';
+import { t, ui, type Lang, type SiteConfig, type Localized, type LinkBackground } from '../lib/config';
+
+interface Props {
+  lang: Lang;
+  config: SiteConfig;
+  label: Localized;
+  description?: Localized;
+  url: string;
+  icon: string;
+  primary?: boolean;
+  background?: LinkBackground;
+  index?: number;
+}
+
+const {
+  lang,
+  config,
+  label,
+  description,
+  url,
+  icon,
+  primary = false,
+  background,
+  index = 0,
+} = Astro.props;
+
+const path = brandIcons[icon] ?? genericIcons[icon] ?? genericIcons.link;
+const isExternal = /^https?:\/\//i.test(url);
+
+const hasBackground = Boolean(background?.src);
+const backgroundStyle = hasBackground
+  ? [
+      `--card-bg-image:url("${background!.src.replaceAll('"', '%22')}")`,
+      `--card-bg-opacity:${background?.opacity ?? 0.5}`,
+      `--card-bg-blur:${background?.blur ?? 0}px`,
+      `--card-bg-fit:${background?.fit ?? 'cover'}`,
+      `--card-bg-position:${background?.position ?? 'center center'}`,
+    ].join(';')
+  : '';
+---
+
+<a
+  class:list={[
+    'social-btn group animate-rise',
+    primary && 'social-btn-primary',
+    hasBackground && 'social-btn-with-bg',
+  ]}
+  style={`--i:${index};${backgroundStyle}`}
+  href={url}
+  {...isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {}}
+>
+  <span
+    class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-[color:var(--muted-color)] transition-colors duration-300 group-hover:text-[color:var(--accent)]"
+    aria-hidden="true"
+  >
+    <svg viewBox="0 0 24 24" class="size-4 fill-current" role="presentation">
+      <path d={path}></path>
+    </svg>
+  </span>
+
+  <span class="min-w-0 flex-1">
+    <span class="block truncate text-sm font-semibold text-[color:var(--text-color)]">
+      {t(config, label, lang)}
+    </span>
+    {description && (
+      <span class="block truncate text-xs text-[color:var(--muted-color)]">
+        {t(config, description, lang)}
+      </span>
+    )}
+  </span>
+
+  <svg
+    viewBox="0 0 24 24"
+    class="size-4 shrink-0 text-[color:var(--muted-color)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-[color:var(--accent)]"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M7 17 17 7"></path>
+    <path d="M8 7h9v9"></path>
+  </svg>
+
+  {isExternal && <span class="sr-only">({ui(config, lang, 'opensInNewTab')})</span>}
+</a>

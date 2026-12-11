@@ -1,0 +1,43 @@
+{
+  "name": "perfil-creador",
+  "type": "module",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Editor local de páginas tipo Linktree con estética Steam.",
+  "author": "DraVoryn",
+  "homepage": "https://github.com/DraVoryn/Perfil-Studio",
+  "main": "electron/main.mjs",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "icon": "node tools/make-icon.mjs",
+    "studio": "node tools/studio.mjs --mode=edit",
+    "studio:view": "node tools/studio.mjs --mode=view",
+    "app": "electron .",
+    "pack:portable": "electron-builder --win portable",
+    "pack:installer": "electron-builder --win nsis",
+    "pack": "electron-builder --win portable nsis",
+    "dev:pages": "npm run build && npx wrangler pages dev dist"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "qrcode": "^1.5.4",
+    "tailwindcss": "^4.3.5",
+    "wrangler": "^4.172.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "@types/node": "^26.6.11",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "tar": "^8.1.7",
+    "css-what": "^8.1.0"
+  }
+}

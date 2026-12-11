@@ -1,0 +1,56 @@
+---
+import { defaultProfile, effectiveLanguages } from '../lib/profiles';
+
+const profile = defaultProfile();
+if (!profile) throw new Error('No hay perfiles en perfiles/. Crea al menos perfiles/<slug>/perfil.json');
+
+const defaultLang = profile.config.meta.defaultLang;
+const languages = effectiveLanguages(profile.config);
+---
+
+<!doctype html>
+<html
+  lang={defaultLang}
+  data-langs={JSON.stringify(languages)}
+  data-default={defaultLang}
+  style={`--background:${profile.config.theme.background};--accent:${profile.config.theme.accent};--text-color:${profile.config.theme.textColor};--font-family:${profile.config.theme.fontFamily}`}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Redirigiendo…</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <noscript>
+      <meta http-equiv="refresh" content={`0;url=./${defaultLang}/`} />
+    </noscript>
+  </head>
+  <body
+    style="min-height:100dvh;display:grid;place-items:center;background:var(--background);color:var(--text-color);font-family:var(--font-family)"
+  >
+    <a href={`./${defaultLang}/`} style="color:var(--accent)">Continuar / Continue</a>
+
+    <script is:inline>
+      (function () {
+        const root = document.documentElement;
+        const fallback = root.dataset.default || 'es';
+        const allowed = JSON.parse(root.dataset.langs || '[]');
+        let lang = fallback;
+
+        try {
+          const saved = localStorage.getItem('lang');
+          if (saved && allowed.includes(saved)) {
+            lang = saved;
+          } else if (!saved) {
+            const browser = (navigator.language || '').slice(0, 2).toLowerCase();
+            if (allowed.includes(browser)) lang = browser;
+          }
+        } catch (error) {
+          /* almacenamiento bloqueado: usamos el idioma por defecto */
+        }
+
+        location.replace('./' + lang + '/');
+      })();
+    </script>
+  </body>
+</html>

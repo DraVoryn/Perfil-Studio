@@ -1,0 +1,56 @@
+---
+import { langLabel, ui, type Lang, type SiteConfig } from '../lib/config';
+
+interface Props {
+  lang: Lang;
+  config: SiteConfig;
+  basePath?: string;
+}
+
+const { lang, config } = Astro.props;
+---
+
+{
+  config.meta.languages.length > 1 && (
+    <nav
+      class="fixed right-4 top-4 z-20 animate-rise"
+      style="--i:0"
+      aria-label={ui(config, lang, 'language')}
+    >
+      <ul class="flex items-center gap-1 rounded-full border border-white/15 bg-black/30 p-1 backdrop-blur-md">
+    {config.meta.languages.map((code) => (
+      <li>
+        <a
+          href={`../${code}/`}
+          hreflang={code}
+          lang={code}
+          aria-current={code === lang ? 'page' : undefined}
+          data-set-lang={code}
+          class:list={[
+            'block rounded-full px-3 py-1 text-[11px] font-bold tracking-widest transition-colors duration-300',
+            code === lang
+              ? 'bg-[color:var(--accent)] text-[color:var(--accent-text)]'
+              : 'text-[color:var(--muted-color)] hover:text-[color:var(--text-color)]',
+          ]}
+        >
+          {langLabel(code)}
+        </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<script>
+  // Recuerda el idioma elegido para que la raíz "/" redirija correctamente.
+  document.querySelectorAll<HTMLAnchorElement>('[data-set-lang]').forEach((link) => {
+    link.addEventListener('click', () => {
+      try {
+        localStorage.setItem('lang', link.dataset.setLang ?? '');
+      } catch {
+        /* almacenamiento no disponible (modo privado) */
+      }
+    });
+  });
+</script>

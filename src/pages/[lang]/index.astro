@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import SteamBackground from '../../components/SteamBackground.astro';
+import ProfileCard from '../../components/ProfileCard.astro';
+import LanguageSwitch from '../../components/LanguageSwitch.astro';
+import { defaultProfile, withMediaBase, profileBasePath, effectiveLanguages } from '../../lib/profiles';
+import type { Lang } from '../../lib/config';
+
+const profile = defaultProfile();
+if (!profile) throw new Error('No hay perfiles en perfiles/. Crea al menos perfiles/<slug>/perfil.json');
+
+export function getStaticPaths() {
+  const current = defaultProfile();
+  const languages = current ? effectiveLanguages(current.config) : ['es'];
+  return languages.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const basePath = profileBasePath(profile);
+const config = withMediaBase(profile.config);
+config.meta.languages = effectiveLanguages(profile.config);
+---
+
+<Base lang={lang} config={config} basePath={basePath}>
+  <SteamBackground config={config} />
+  <LanguageSwitch lang={lang} config={config} basePath={basePath} />
+  <ProfileCard lang={lang} config={config} />
+</Base>

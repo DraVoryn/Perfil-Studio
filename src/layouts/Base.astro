@@ -1,0 +1,110 @@
+---
+import '../styles/global.css';
+import { t, channelUrl, type Lang, type SiteConfig } from '../lib/config';
+
+interface Props {
+  lang: Lang;
+  config: SiteConfig;
+  basePath?: string;
+}
+
+const { lang, config, basePath = '' } = Astro.props;
+
+// `siteUrl` es opcional: sin dominio propio no inventamos canonical ni Open
+// Graph absolutos, y el sitio queda listo para cualquier hosting o subcarpeta.
+// Se normaliza como carpeta base (con barra final) para no perder rutas como
+// `usuario.github.io/mi-pagina/` al construir las URLs de cada idioma.
+let siteBase: URL | null = null;
+try {
+  if (config.meta.siteUrl?.trim()) {
+    siteBase = new URL(config.meta.siteUrl.trim());
+    if (!siteBase.pathname.endsWith('/')) siteBase.pathname += '/';
+    siteBase.search = '';
+    siteBase.hash = '';
+  }
+} catch {
+  siteBase = null;
+}
+const languagePath = (code: Lang) =>
+  `${basePath}/${code}/`.replace(/^\/+/, '');
+const siteHref = (relative: string) =>
+  siteBase ? new URL(relative, siteBase).href : null;
+const canonical = siteBase ? siteHref(languagePath(lang)) : null;
+const pageHref = (value: string) => (canonical ? new URL(value, canonical).href : null);
+const ogImage = pageHref(config.seo.ogImage);
+const alternate = (code: Lang) => siteHref(languagePath(code));
+
+const { theme } = config;
+const themeVars = [
+  `--accent:${theme.accent}`,
+  `--accent-text:${theme.accentText}`,
+  `--background:${theme.background}`,
+  `--card-color:${theme.cardColor}`,
+  `--card-opacity:${theme.cardOpacity}`,
+  `--card-blur:${theme.cardBlur}px`,
+  `--text-color:${theme.textColor}`,
+  `--muted-color:${theme.mutedColor}`,
+  `--border-color:${theme.borderColor}`,
+  `--border-opacity:${theme.borderOpacity}`,
+  `--radius:${theme.radius}px`,
+  `--font-family:${theme.fontFamily}`,
+].join(';');
+
+const name = t(config, config.creator.name, lang);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name,
+    alternateName: config.creator.handle,
+    description: t(config, config.creator.tagline, lang),
+    image: pageHref(config.creator.avatar.src) ?? config.creator.avatar.src,
+    url: channelUrl(config),
+    sameAs: config.links.filter((l) => /^https?:\/\//.test(l.url)).map((l) => l.url),
+  },
+};
+---
+
+<!doctype html>
+<html lang={lang} class="scroll-smooth" style={themeVars}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t(config, config.seo.title, lang)}</title>
+    <meta name="description" content={t(config, config.seo.description, lang)} />
+    <meta name="generator" content={Astro.generator} />
+    {canonical && <link rel="canonical" href={canonical} />}
+
+    {canonical &&
+      config.meta.languages.map((code) => (
+        <link rel="alternate" hreflang={code} href={alternate(code)} />
+      ))}
+    {canonical && (
+      <link rel="alternate" hreflang="x-default" href={alternate(config.meta.languages[0])} />
+    )}
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:title" content={t(config, config.seo.title, lang)} />
+    <meta property="og:description" content={t(config, config.seo.description, lang)} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_US'} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={t(config, config.seo.title, lang)} />
+    <meta name="twitter:description" content={t(config, config.seo.description, lang)} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+
+    <meta name="theme-color" content={config.seo.themeColor} />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={config.creator.avatar.src} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="min-h-dvh antialiased">
+    <slot />
+  </body>
+</html>

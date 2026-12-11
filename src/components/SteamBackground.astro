@@ -1,0 +1,111 @@
+---
+import type { SiteConfig } from '../lib/config';
+
+interface Props {
+  config: SiteConfig;
+}
+
+const { config } = Astro.props;
+const { background } = config;
+const video = background.video;
+const image = background.image;
+
+// Resolución del tipo de fondo con fallbacks encadenados:
+// video -> imagen -> CSS puro (nunca queda un fondo roto).
+let type: 'video' | 'image' | 'css' = 'css';
+if (background.type === 'video' && video?.src) type = 'video';
+else if (background.type === 'video' && image?.src) type = 'image';
+else if (background.type === 'image' && image?.src) type = 'image';
+
+const media = type === 'video' ? video : image;
+const mediaStyle = [
+  `--bg-fit:${media.fit ?? 'cover'}`,
+  `--bg-position:${media.position ?? 'center center'}`,
+  `--bg-opacity:${media.opacity ?? 1}`,
+  `--bg-blur:${media.blur ?? 0}px`,
+  `--bg-scale:${media.scale ?? 1}`,
+].join(';');
+---
+
+<div
+  class="bg-layer"
+  data-bg
+  data-parallax={background.parallax ? 'true' : 'false'}
+  aria-hidden="true"
+>
+  {type === 'video' && (
+    <video
+      class="bg-media"
+      src={video.src}
+      poster={video.poster || undefined}
+      style={mediaStyle}
+      autoplay
+      loop
+      muted
+      playsinline
+      preload="metadata"
+      disablepictureinpicture
+      disableRemotePlayback
+      tabindex="-1"
+      data-bg-video
+    ></video>
+  )}
+
+  {type === 'image' && (
+    <img
+      class="bg-media"
+      src={image.src}
+      alt=""
+      style={mediaStyle}
+      loading="eager"
+      decoding="async"
+      fetchpriority="high"
+    />
+  )}
+
+  {type === 'css' && <div class="bg-gradient"></div>}
+
+  <div
+    class="bg-overlay"
+    style={`--overlay-color:${background.overlay.color};--overlay-opacity:${background.overlay.opacity}`}
+  ></div>
+  {background.vignette && <div class="bg-vignette"></div>}
+  {background.grain && <div class="bg-grain"></div>}
+</div>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Pausa el video si el usuario prefiere movimiento reducido o ahorra datos.
+  const video = document.querySelector<HTMLVideoElement>('[data-bg-video]');
+  if (video) {
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (reduceMotion.matches || saveData) {
+      video.removeAttribute('autoplay');
+      video.pause();
+    }
+  }
+
+  // Parallax sutil con el puntero (solo si está configurado y hay media).
+  const layer = document.querySelector<HTMLElement>('[data-bg]');
+  const media = layer?.querySelector<HTMLElement>('.bg-media');
+  if (layer && media && layer.dataset.parallax === 'true' && !reduceMotion.matches) {
+    const strength = 14; // píxeles máximos de desplazamiento
+    let frame = 0;
+
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          const x = (event.clientX / window.innerWidth - 0.5) * -strength;
+          const y = (event.clientY / window.innerHeight - 0.5) * -strength;
+          media.style.setProperty('--px', `${x}px`);
+          media.style.setProperty('--py', `${y}px`);
+          frame = 0;
+        });
+      },
+      { passive: true }
+    );
+  }
+</script>

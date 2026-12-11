@@ -1,0 +1,127 @@
+---
+import { t, ui, type Lang, type SiteConfig } from '../lib/config';
+
+interface Props {
+  lang: Lang;
+  config: SiteConfig;
+}
+
+const { lang, config } = Astro.props;
+const { music } = config;
+---
+
+{music.enabled && (
+  <section
+    class="mt-5 animate-rise"
+    style="--i:5"
+    data-player
+    data-autoplay={music.autoplay ? 'true' : 'false'}
+    data-label-play={ui(config, lang, 'play')}
+    data-label-pause={ui(config, lang, 'pause')}
+    aria-label={ui(config, lang, 'music')}
+  >
+    <div
+      class="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/25 p-3"
+    >
+      {music.cover && (
+        <img
+          src={music.cover}
+          alt=""
+          width="48"
+          height="48"
+          loading="lazy"
+          decoding="async"
+          class="size-12 shrink-0 rounded-xl object-cover"
+        />
+      )}
+
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-sm font-semibold text-[color:var(--text-color)]">
+          {t(config, music.title, lang)}
+        </p>
+        <p class="truncate text-xs text-[color:var(--muted-color)]">
+          {t(config, music.artist, lang)}
+        </p>
+        <input
+          class="seek mt-2 w-full"
+          type="range"
+          min="0"
+          max="100"
+          value="0"
+          step="0.1"
+          aria-label={ui(config, lang, 'music')}
+          data-seek
+        />
+      </div>
+
+      <button
+        type="button"
+        class="grid size-10 shrink-0 place-items-center rounded-full bg-[color:var(--accent)] text-[color:var(--accent-text)] transition-transform duration-300 hover:scale-105 active:scale-95"
+        aria-label={ui(config, lang, 'play')}
+        data-toggle
+      >
+        <svg viewBox="0 0 24 24" class="size-4 fill-current" data-icon-play>
+          <path d="M8 5.5v13l11-6.5-11-6.5Z"></path>
+        </svg>
+        <svg viewBox="0 0 24 24" class="hidden size-4 fill-current" data-icon-pause>
+          <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <audio
+      src={music.src}
+      preload="metadata"
+      loop
+      data-audio
+      data-volume={String(music.volume)}
+    ></audio>
+  </section>
+)}
+
+<script>
+  const player = document.querySelector<HTMLElement>('[data-player]');
+  const audio = player?.querySelector<HTMLAudioElement>('[data-audio]');
+  const toggle = player?.querySelector<HTMLButtonElement>('[data-toggle]');
+  const seek = player?.querySelector<HTMLInputElement>('[data-seek]');
+  const playIcon = player?.querySelector<SVGElement>('[data-icon-play]');
+  const pauseIcon = player?.querySelector<SVGElement>('[data-icon-pause]');
+
+  if (player && audio && toggle && seek) {
+    audio.volume = Number(audio.dataset.volume ?? 0.5);
+
+    const labelPlay = player.dataset.labelPlay ?? 'Play';
+    const labelPause = player.dataset.labelPause ?? 'Pause';
+
+    const setIcons = (playing: boolean) => {
+      playIcon?.classList.toggle('hidden', playing);
+      pauseIcon?.classList.toggle('hidden', !playing);
+      toggle.setAttribute('aria-label', playing ? labelPause : labelPlay);
+    };
+
+    toggle.addEventListener('click', () => {
+      if (audio.paused) void audio.play().catch(() => setIcons(false));
+      else audio.pause();
+    });
+
+    audio.addEventListener('play', () => setIcons(true));
+    audio.addEventListener('pause', () => setIcons(false));
+
+    audio.addEventListener('timeupdate', () => {
+      if (!Number.isFinite(audio.duration) || audio.duration === 0) return;
+      const progress = (audio.currentTime / audio.duration) * 100;
+      seek.value = String(progress);
+      seek.style.setProperty('--progress', `${progress}%`);
+    });
+
+    seek.addEventListener('input', () => {
+      if (!Number.isFinite(audio.duration)) return;
+      audio.currentTime = (Number(seek.value) / 100) * audio.duration;
+      seek.style.setProperty('--progress', `${seek.value}%`);
+    });
+
+    if (player.dataset.autoplay === 'true') {
+      void audio.play().catch(() => setIcons(false));
+    }
+  }
+</script>

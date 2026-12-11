@@ -1,0 +1,275 @@
+{
+  "meta": {
+    "siteUrl": "https://tuusuario.pages.dev",
+    "defaultLang": "es",
+    "languages": [
+      "es",
+      "en"
+    ],
+    "default": true
+  },
+  "theme": {
+    "accent": "#66c0f4",
+    "accentText": "#06121c",
+    "background": "#0b0f14",
+    "cardColor": "#16202d",
+    "cardOpacity": 0.62,
+    "cardBlur": 16,
+    "textColor": "#e8f1f8",
+    "mutedColor": "#a9bccd",
+    "borderColor": "#ffffff",
+    "borderOpacity": 0.12,
+    "radius": 24,
+    "fontFamily": "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
+  },
+  "background": {
+    "type": "image",
+    "video": {
+      "src": "/media/background.webm",
+      "poster": "/media/background-poster.jpg",
+      "fit": "cover",
+      "position": "center center",
+      "opacity": 1,
+      "blur": 0,
+      "scale": 1.02
+    },
+    "image": {
+      "src": "/media/wallpaper.jpg",
+      "fit": "cover",
+      "position": "center center",
+      "opacity": 1,
+      "blur": 0,
+      "scale": 1
+    },
+    "overlay": {
+      "color": "#050a10",
+      "opacity": 0.45
+    },
+    "vignette": true,
+    "grain": true,
+    "parallax": true
+  },
+  "creator": {
+    "name": {
+      "es": "Perfil Demo",
+      "en": "Demo Profile"
+    },
+    "handle": "@perfil-demo",
+    "tagline": {
+      "es": "Página de ejemplo de Perfil Studio. Edítala en la app y publica la tuya en minutos.",
+      "en": "Perfil Studio sample page. Edit it in the app and publish your own in minutes."
+    },
+    "avatar": {
+      "src": "/media/avatar.jpg",
+      "alt": {
+        "es": "Avatar de ejemplo de Perfil Studio",
+        "en": "Perfil Studio sample avatar"
+      }
+    }
+  },
+  "status": {
+    "mode": "manual",
+    "manual": "offline",
+    "pollSeconds": 60,
+    "platforms": []
+  },
+  "schedule": {
+    "enabled": true,
+    "title": {
+      "es": "Horario de ejemplo",
+      "en": "Sample schedule"
+    },
+    "timezone": "America/Argentina/Buenos_Aires",
+    "note": {
+      "es": "Horario de ejemplo (GMT-3). Cámbialo en la app.",
+      "en": "Sample schedule (GMT-3). Change it in the app."
+    },
+    "entries": [
+      {
+        "day": 1,
+        "start": "19:00",
+        "end": "22:00",
+        "platform": "twitch"
+      },
+      {
+        "day": 3,
+        "start": "19:00",
+        "end": "22:00",
+        "platform": "twitch"
+      },
+      {
+        "day": 5,
+        "start": "20:00",
+        "end": "23:00",
+        "platform": "twitch"
+      }
+    ]
+  },
+  "links": [
+    {
+      "id": "twitch",
+      "icon": "twitch",
+      "label": {
+        "es": "Twitch",
+        "en": "Twitch"
+      },
+      "description": {
+        "es": "Directos, arte y juegos",
+        "en": "Streams, art and games"
+      },
+      "url": "https://www.twitch.tv/",
+      "primary": true
+    },
+    {
+      "id": "youtube",
+      "icon": "youtube",
+      "label": {
+        "es": "YouTube",
+        "en": "YouTube"
+      },
+      "description": {
+        "es": "Videos y resúmenes",
+        "en": "Videos and highlights"
+      },
+      "url": "https://www.youtube.com/"
+    },
+    {
+      "id": "tiktok",
+      "icon": "tiktok",
+      "label": {
+        "es": "TikTok",
+        "en": "TikTok"
+      },
+      "description": {
+        "es": "Clips y momentos",
+        "en": "Clips and moments"
+      },
+      "url": "https://www.tiktok.com/"
+    },
+    {
+      "id": "instagram",
+      "icon": "instagram",
+      "label": {
+        "es": "Instagram",
+        "en": "Instagram"
+      },
+      "description": {
+        "es": "Fotos y detrás de cámaras",
+        "en": "Photos and behind the scenes"
+      },
+      "url": "https://www.instagram.com/"
+    },
+    {
+      "id": "x",
+      "icon": "x",
+      "label": {
+        "es": "X",
+        "en": "X"
+      },
+      "description": {
+        "es": "Noticias y dibujos",
+        "en": "News and drawings"
+      },
+      "url": "https://x.com/"
+    },
+    {
+      "id": "discord",
+      "icon": "discord",
+      "label": {
+        "es": "Comunidad",
+        "en": "Community"
+      },
+      "description": {
+        "es": "Únete al Discord",
+        "en": "Join the Discord"
+      },
+      "url": "https://discord.com/"
+    },
+    {
+      "id": "comisiones",
+      "icon": "website",
+      "label": {
+        "es": "Comisiones",
+        "en": "Commissions"
+      },
+      "description": {
+        "es": "Sitio de ejemplo",
+        "en": "Sample website"
+      },
+      "url": "https://example.com/"
+    }
+  ],
+  "music": {
+    "enabled": false,
+    "src": "/media/track.mp3",
+    "title": {
+      "es": "Nombre de la canción",
+      "en": "Song name"
+    },
+    "artist": {
+      "es": "Artista",
+      "en": "Artist"
+    },
+    "cover": "/media/track-cover.jpg",
+    "volume": 0.5,
+    "autoplay": false
+  },
+  "seo": {
+    "title": {
+      "es": "Perfil Demo — Ejemplo de Perfil Studio",
+      "en": "Demo Profile — Perfil Studio sample"
+    },
+    "description": {
+      "es": "Página de ejemplo de Perfil Studio: todos tus enlaces, horario y estado de directo en una sola tarjeta.",
+      "en": "Perfil Studio sample page: all your links, schedule and live status in one card."
+    },
+    "ogImage": "/media/og-image.jpg",
+    "themeColor": "#0b0f14"
+  },
+  "ui": {
+    "es": {
+      "liveOn": "En vivo en {platform}",
+      "offline": "Offline",
+      "checking": "Comprobando…",
+      "unknown": "Ver canal",
+      "watch": "Ver canal",
+      "linksTitle": "Enlaces",
+      "schedule": "Horario de directos",
+      "today": "Hoy",
+      "music": "Música",
+      "play": "Reproducir",
+      "pause": "Pausar",
+      "language": "Idioma",
+      "opensInNewTab": "se abre en una pestaña nueva",
+      "day0": "Domingo",
+      "day1": "Lunes",
+      "day2": "Martes",
+      "day3": "Miércoles",
+      "day4": "Jueves",
+      "day5": "Viernes",
+      "day6": "Sábado"
+    },
+    "en": {
+      "liveOn": "Live on {platform}",
+      "offline": "Offline",
+      "checking": "Checking…",
+      "unknown": "Watch channel",
+      "watch": "Watch channel",
+      "linksTitle": "Links",
+      "schedule": "Stream schedule",
+      "today": "Today",
+      "music": "Music",
+      "play": "Play",
+      "pause": "Pause",
+      "language": "Language",
+      "opensInNewTab": "opens in a new tab",
+      "day0": "Sunday",
+      "day1": "Monday",
+      "day2": "Tuesday",
+      "day3": "Wednesday",
+      "day4": "Thursday",
+      "day5": "Friday",
+      "day6": "Saturday"
+    }
+  }
+}

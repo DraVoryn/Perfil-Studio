@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "Atardecer",
+  "theme": {
+    "accent": "#ffb057",
+    "accentText": "#2a1300",
+    "background": "#140a12",
+    "cardColor": "#241322",
+    "cardOpacity": 0.6,
+    "cardBlur": 16,
+    "textColor": "#fff2e6",
+    "mutedColor": "#e7bfa8",
+    "borderColor": "#ffffff",
+    "borderOpacity": 0.12,
+    "radius": 24,
+    "fontFamily": "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
+  },
+  "background": {
+    "overlayColor": "#1a0a14",
+    "overlayOpacity": 0.35,
+    "vignette": true,
+    "grain": false
+  }
+}

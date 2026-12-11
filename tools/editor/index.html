@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Perfil Studio</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b98cff'/%3E%3Cpath d='M20 44V20h10a8 8 0 0 1 0 16h-4v8z' fill='%23180a2b'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/__editor/editor.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <div>
+          <strong>Perfil Studio</strong>
+          <small>Editor local</small>
+        </div>
+      </div>
+
+      <div class="profile-picker">
+        <label for="profile-select" class="sr-only">Perfil</label>
+        <select id="profile-select" class="control"></select>
+        <button type="button" class="btn ghost" id="new-profile" title="Crear un perfil nuevo">+ Nuevo</button>
+        <button type="button" class="btn ghost" id="duplicate-profile" title="Duplicar este perfil">Duplicar</button>
+        <button type="button" class="btn ghost danger" id="delete-profile" title="Eliminar este perfil">Eliminar</button>
+      </div>
+
+      <div class="top-actions">
+        <span class="status" id="status" hidden></span>
+        <button type="button" class="btn ghost" id="publish" title="Subir directo a Cloudflare Pages (opcional)">Publicar</button>
+        <a class="btn ghost" id="view-page" href="#" target="_blank" rel="noopener">Ver</a>
+        <button type="button" class="btn ghost" id="save" title="Los cambios ya se guardan solos; esto solo los guarda al instante">Guardar</button>
+        <button type="button" class="btn primary" id="export">Exportar</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="editor" id="editor">
+        <section class="panel">
+          <h2>Perfil</h2>
+          <div class="grid-2">
+            <label class="field"><span>Nombre (ES)</span><input data-path="creator.name.es" /></label>
+            <label class="field"><span>Nombre (EN)</span><input data-path="creator.name.en" /></label>
+            <label class="field"><span>Usuario</span><input data-path="creator.handle" placeholder="@usuario" /></label>
+            <label class="field"><span>Color de acento</span><input type="color" data-path="theme.accent" /></label>
+          </div>
+
+          <label class="field"><span>Bio (ES)</span><textarea rows="2" data-path="creator.tagline.es"></textarea></label>
+          <label class="field"><span>Bio (EN)</span><textarea rows="2" data-path="creator.tagline.en"></textarea></label>
+
+          <div class="media-row">
+            <img id="avatar-preview" class="avatar-preview" alt="" />
+            <div>
+              <button type="button" class="btn ghost" data-pick="avatar">Cambiar avatar</button>
+              <p class="hint">Cuadrado, 512×512 px o más. Se guarda solo en este perfil.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Apariencia</h2>
+          <div class="grid-3">
+            <label class="field"><span>Fondo de página</span><input type="color" data-path="theme.background" /></label>
+            <label class="field"><span>Color de tarjeta</span><input type="color" data-path="theme.cardColor" /></label>
+            <label class="field"><span>Color de texto</span><input type="color" data-path="theme.textColor" /></label>
+          </div>
+          <div class="grid-3">
+            <label class="field">
+              <span>Transparencia <output data-out="theme.cardOpacity"></output></span>
+              <input type="range" min="0" max="1" step="0.01" data-path="theme.cardOpacity" data-number data-out="theme.cardOpacity" />
+            </label>
+            <label class="field">
+              <span>Desenfoque <output data-out="theme.cardBlur"></output>px</span>
+              <input type="range" min="0" max="40" step="1" data-path="theme.cardBlur" data-number data-out="theme.cardBlur" />
+            </label>
+            <label class="field">
+              <span>Bordes <output data-out="theme.radius"></output>px</span>
+              <input type="range" min="0" max="48" step="1" data-path="theme.radius" data-number data-out="theme.radius" />
+            </label>
+          </div>
+
+          <div class="panel-head">
+            <h3>Estilos</h3>
+            <button type="button" class="btn ghost" id="open-templates">Galería de plantillas</button>
+          </div>
+          <div class="presets" id="presets" aria-label="Estilos rápidos"></div>
+
+          <h3>Fondo de la página</h3>
+          <div class="grid-2">
+            <label class="field">
+              <span>Tipo</span>
+              <select data-path="background.type">
+                <option value="image">Imagen</option>
+                <option value="video">Video</option>
+                <option value="css">Degradado (sin archivo)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Color del oscurecido</span>
+              <input type="color" data-path="background.overlay.color" />
+            </label>
+          </div>
+          <div class="media-row">
+            <img id="wallpaper-preview" class="wallpaper-preview" alt="" />
+            <div>
+              <button type="button" class="btn ghost" data-pick="wallpaper">Cambiar imagen de fondo</button>
+              <p class="hint">1920×1080 px recomendado. Si el tipo es “Degradado”, se ignora.</p>
+            </div>
+          </div>
+          <div class="grid-3">
+            <label class="field">
+              <span>Intensidad del oscurecido</span>
+              <input type="range" min="0" max="1" step="0.01" data-path="background.overlay.opacity" data-number />
+            </label>
+            <label class="check"><input type="checkbox" data-path="background.vignette" /> Viñeta</label>
+            <label class="check"><input type="checkbox" data-path="background.grain" /> Grano</label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Tarjetas</h2>
+            <button type="button" class="btn ghost" id="add-link">+ Añadir tarjeta</button>
+          </div>
+          <p class="hint">Cada tarjeta puede tener su propia imagen de fondo. El primer “Destacada” recibe el estilo principal.</p>
+          <div id="links-list" class="stack"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Directos</h2>
+          <div class="grid-3">
+            <label class="field">
+              <span>Modo</span>
+              <select data-path="status.mode">
+                <option value="auto">Automático</option>
+                <option value="manual">Manual</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Estado manual</span>
+              <select data-path="status.manual">
+                <option value="offline">Offline</option>
+                <option value="live">En vivo</option>
+              </select>
+            </label>
+            <label class="field"><span>Consultar cada (s)</span><input type="number" min="30" step="5" data-path="status.pollSeconds" data-number /></label>
+          </div>
+          <div id="platforms-list" class="stack"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Horario</h2>
+            <button type="button" class="btn ghost" id="add-schedule">+ Añadir franja</button>
+          </div>
+          <label class="check"><input type="checkbox" data-path="schedule.enabled" /> Mostrar el horario en la página</label>
+          <div class="grid-2">
+            <label class="field"><span>Título (ES)</span><input data-path="schedule.title.es" /></label>
+            <label class="field"><span>Título (EN)</span><input data-path="schedule.title.en" /></label>
+            <label class="field"><span>Zona horaria</span><input data-path="schedule.timezone" placeholder="America/Argentina/Buenos_Aires" /></label>
+            <label class="field"><span>Nota (ES)</span><input data-path="schedule.note.es" /></label>
+          </div>
+          <div id="schedule-list" class="stack"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Música</h2>
+          <div class="grid-3">
+            <label class="check"><input type="checkbox" data-path="music.enabled" /> Mostrar reproductor</label>
+            <label class="check"><input type="checkbox" data-path="music.autoplay" /> Reproducir al entrar</label>
+            <label class="field">
+              <span>Volumen</span>
+              <input type="range" min="0" max="1" step="0.01" data-path="music.volume" data-number />
+            </label>
+          </div>
+          <div class="grid-2">
+            <label class="field"><span>Título</span><input data-path="music.title.es" /></label>
+            <label class="field"><span>Artista</span><input data-path="music.artist.es" /></label>
+          </div>
+          <div class="media-row">
+            <div>
+              <button type="button" class="btn ghost" data-pick="track">Subir canción</button>
+              <button type="button" class="btn ghost" data-pick="track-cover">Subir portada</button>
+              <p class="hint">MP3 u OGG. La portada es opcional.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Al compartir</h2>
+          <label class="field"><span>Título (ES)</span><input data-path="seo.title.es" /></label>
+          <label class="field"><span>Descripción (ES)</span><textarea rows="2" data-path="seo.description.es"></textarea></label>
+          <label class="field"><span>Descripción (EN)</span><textarea rows="2" data-path="seo.description.en"></textarea></label>
+          <label class="field"><span>Dirección del sitio</span><input data-path="meta.siteUrl" placeholder="https://tudominio.com" /></label>
+        </section>
+
+        <section class="panel">
+          <h2>Copia y respaldo</h2>
+          <p class="hint">Guarda este perfil (textos, colores e imágenes) en un archivo, o restaura una copia en este equipo.</p>
+          <div class="inline-btns">
+            <button type="button" class="btn ghost" id="export-profile">Guardar copia (.zip)</button>
+            <button type="button" class="btn ghost" id="import-profile">Restaurar copia</button>
+          </div>
+        </section>
+
+        <pre id="build-log" class="build-log" hidden></pre>
+      </aside>
+
+      <section class="preview">
+        <div class="preview-bar">
+          <div class="segmented" id="preview-lang"></div>
+          <span class="preview-caption">Vista real — se actualiza sola mientras editas</span>
+          <div class="segmented">
+            <button type="button" class="seg" data-device="desktop" aria-pressed="true">Escritorio</button>
+            <button type="button" class="seg" data-device="phone" aria-pressed="false">Celular</button>
+          </div>
+        </div>
+        <div class="frame-wrap" id="frame-wrap">
+          <iframe id="preview" title="Vista previa de la página"></iframe>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="templates-dialog" class="modal templates-modal">
+      <div class="export-shell">
+        <header class="export-head">
+          <div>
+            <p class="eyebrow">Estilos listos para usar</p>
+            <h2>Galería de plantillas</h2>
+          </div>
+          <button type="button" class="icon-btn" id="templates-close" aria-label="Cerrar">✕</button>
+        </header>
+
+        <div class="export-body">
+          <p class="hint">Aplica un estilo completo (colores, bordes y fondo) o comparte el tuyo con otra persona mediante un archivo <code>.json</code>.</p>
+          <div class="template-toolbar">
+            <button type="button" class="btn ghost" id="template-import">Importar plantilla</button>
+            <button type="button" class="btn ghost" id="template-share">Compartir mi estilo</button>
+          </div>
+          <div class="template-grid" id="template-grid"></div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="export-dialog" class="modal export-modal">
+      <div class="export-shell">
+        <header class="export-head">
+          <div>
+            <p class="eyebrow">Sin cuentas, sin pagos</p>
+            <h2>Exportar mi página</h2>
+          </div>
+          <button type="button" class="icon-btn" id="export-close" aria-label="Cerrar">✕</button>
+        </header>
+
+        <ol class="steps" id="export-steps">
+          <li class="active" data-step-dot="1"><span>1</span> Revisar</li>
+          <li data-step-dot="2"><span>2</span> Exportar</li>
+          <li data-step-dot="3"><span>3</span> Subir</li>
+        </ol>
+
+        <div class="export-body">
+          <section class="export-step is-in" data-step="1">
+            <p class="hint">Reviso tu perfil antes de generar los archivos. Puedes exportar aunque haya avisos.</p>
+            <div class="check-summary" id="check-summary">Revisando…</div>
+            <ul class="check-list" id="check-list"></ul>
+            <div class="dialog-actions">
+              <button type="button" class="btn ghost" id="check-refresh">Revisar de nuevo</button>
+              <button type="button" class="btn primary" id="export-next">Elegir formato</button>
+            </div>
+          </section>
+
+          <section class="export-step" data-step="2" hidden>
+            <div class="format-grid">
+              <label class="format-card">
+                <input type="radio" name="export-format" value="zip" checked />
+                <strong>Carpeta o ZIP</strong>
+                <small>Para Cloudflare Pages, Netlify Drop o cualquier hosting.</small>
+              </label>
+              <label class="format-card">
+                <input type="radio" name="export-format" value="html" />
+                <strong>Un solo archivo HTML</strong>
+                <small>Todo dentro de un archivo. Fácil de enviar o subir a cualquier sitio.</small>
+              </label>
+            </div>
+
+            <label class="check" id="single-lang-row">
+              <input type="checkbox" id="export-single-lang" />
+              Exportar solo el idioma principal
+            </label>
+
+            <p class="hint" id="export-hint">Se guardará una carpeta con la página lista para arrastrarla a tu hosting.</p>
+
+            <div class="inline-btns">
+              <button type="button" class="btn primary" id="export-run">Elegir carpeta…</button>
+              <button type="button" class="btn ghost" id="export-zip">Descargar ZIP</button>
+              <button type="button" class="btn ghost" id="export-back">Volver</button>
+            </div>
+            <pre id="export-log" class="build-log" hidden></pre>
+          </section>
+
+          <section class="export-step" data-step="3" hidden>
+            <div class="export-result" id="export-result"></div>
+
+            <div class="inline-btns" id="export-actions" hidden>
+              <button type="button" class="btn primary" id="open-export-folder">Abrir carpeta</button>
+              <button type="button" class="btn ghost" id="open-export-page">Ver mi página</button>
+            </div>
+
+            <div class="qr-block">
+              <label class="field">
+                <span>Dirección final (opcional) para el QR</span>
+                <input id="export-url" placeholder="https://mi-pagina.pages.dev" autocomplete="off" />
+              </label>
+              <div class="qr-frame">
+                <img id="export-qr" alt="Código QR con la dirección de la página" hidden />
+              </div>
+            </div>
+
+            <h3 class="guide-title">¿Dónde la subo?</h3>
+            <div class="guide-tabs" role="tablist">
+              <button type="button" class="guide-tab active" data-guide="cloudflare">Cloudflare</button>
+              <button type="button" class="guide-tab" data-guide="netlify">Netlify</button>
+              <button type="button" class="guide-tab" data-guide="github">GitHub</button>
+              <button type="button" class="guide-tab" data-guide="domain">Dominio</button>
+            </div>
+
+            <div class="guides" id="guides">
+              <div class="guide is-in" data-guide="cloudflare">
+                <ol>
+                  <li>Crea una cuenta gratis en <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">dash.cloudflare.com</a>.</li>
+                  <li>Entra en <strong>Workers &amp; Pages</strong> y pulsa <strong>Create</strong> → <strong>Pages</strong> → <strong>Upload assets</strong>.</li>
+                  <li>Ponle un nombre y arrastra la carpeta que acabas de exportar.</li>
+                  <li>Pulsa <strong>Deploy site</strong>: tu dirección será <code>nombre.pages.dev</code>.</li>
+                </ol>
+                <p class="hint">Para actualizar, vuelve a exportar y sube la carpeta de nuevo al mismo proyecto.</p>
+              </div>
+
+              <div class="guide" data-guide="netlify" hidden>
+                <ol>
+                  <li>Abre <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>.</li>
+                  <li>Arrastra la carpeta exportada a la página.</li>
+                  <li>Te dará una dirección <code>algo.netlify.app</code> al instante.</li>
+                  <li>Crea una cuenta gratuita si quieres conservarla y actualizarla.</li>
+                </ol>
+              </div>
+
+              <div class="guide" data-guide="github" hidden>
+                <ol>
+                  <li>Crea un repositorio público en <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>.</li>
+                  <li>Pulsa <strong>Add file</strong> → <strong>Upload files</strong> y sube el contenido de la carpeta (incluidas <code>es</code> y <code>_astro</code>).</li>
+                  <li>En <strong>Settings</strong> → <strong>Pages</strong> elige <strong>Deploy from a branch</strong> → <code>main</code> → <code>/ (root)</code>.</li>
+                  <li>En unos minutos estará en <code>tuusuario.github.io/repositorio</code>.</li>
+                </ol>
+                <p class="hint">Esta exportación usa rutas relativas, así que funciona dentro de la subcarpeta del repositorio.</p>
+              </div>
+
+              <div class="guide" data-guide="domain" hidden>
+                <ol>
+                  <li>Compra un dominio (unos 10–12 USD al año) en cualquier registrador.</li>
+                  <li>En Cloudflare Pages abre el proyecto → <strong>Custom domains</strong> → añade tu dominio.</li>
+                  <li>Sigue el DNS que te indique Cloudflare; en minutos queda con HTTPS.</li>
+                  <li>También sirve un subdominio, por ejemplo <code>links.tudominio.com</code>.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="dialog-actions">
+              <button type="button" class="btn ghost" id="export-again">Exportar otra vez</button>
+              <button type="button" class="btn primary" id="export-done">Listo</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="publish-dialog" class="modal">
+      <form id="publish-form">
+        <p class="eyebrow">Cloudflare Pages</p>
+        <h2>Publicar la página</h2>
+        <p class="hint">
+          Se compila el sitio y se sube al proyecto. La conexión se guarda en este equipo y solo se
+          configura una vez.
+        </p>
+        <label class="field">
+          <span>Proyecto de Cloudflare Pages</span>
+          <input id="publish-project" placeholder="mi-proyecto" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Account ID</span>
+          <input id="publish-account" placeholder="32 caracteres" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>API Token con permiso Pages: Edit</span>
+          <input id="publish-token" type="password" autocomplete="off" />
+        </label>
+        <p class="hint">
+          El token se guarda solo en <code>publish.json</code> de este equipo. Si ya está guardado,
+          déjalo vacío.
+        </p>
+        <div class="dialog-actions">
+          <button type="button" class="btn ghost" id="publish-cancel">Cancelar</button>
+          <button type="submit" class="btn primary" id="publish-run">Publicar ahora</button>
+        </div>
+      </form>
+    </dialog>
+
+    <input type="file" id="file-input" hidden />
+    <input type="file" id="profile-input" accept=".zip,application/zip" hidden />
+    <input type="file" id="template-input" accept=".json,application/json" hidden />
+    <div id="toast" class="toast" hidden></div>
+
+    <script type="module" src="/__editor/editor.js"></script>
+  </body>
+</html>

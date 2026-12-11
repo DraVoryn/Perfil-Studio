@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "Noche violeta",
+  "theme": {
+    "accent": "#b98cff",
+    "accentText": "#180a2b",
+    "background": "#07040d",
+    "cardColor": "#150d22",
+    "cardOpacity": 0.58,
+    "cardBlur": 18,
+    "textColor": "#f4edff",
+    "mutedColor": "#c4b2dd",
+    "borderColor": "#ffffff",
+    "borderOpacity": 0.14,
+    "radius": 28,
+    "fontFamily": "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
+  },
+  "background": {
+    "overlayColor": "#000000",
+    "overlayOpacity": 0.35,
+    "vignette": true,
+    "grain": false
+  }
+}

@@ -1,0 +1,148 @@
+---
+import { ui, type Lang, type SiteConfig } from '../lib/config';
+
+interface Props {
+  lang: Lang;
+  config: SiteConfig;
+}
+
+const { lang, config } = Astro.props;
+const { status } = config;
+
+const platforms = status.platforms
+  .filter((platform) => platform.enabled && platform.channel)
+  .map((platform) => ({
+    id: platform.id,
+    channel: platform.channel,
+    enabled: true,
+    name: platform.id === 'twitch' ? 'Twitch' : 'TikTok',
+    url:
+      platform.id === 'twitch'
+        ? `https://twitch.tv/${platform.channel}`
+        : `https://tiktok.com/@${platform.channel}`,
+  }));
+
+const primaryUrl = platforms[0]?.url ?? config.links[0]?.url ?? '#';
+const manualLive = status.mode === 'manual' && status.manual === 'live';
+
+// En modo manual el estado ya se conoce; en automático se consulta al cargar.
+const initialState = status.mode === 'manual' ? status.manual : 'checking';
+const initialLabel =
+  status.mode === 'manual'
+    ? manualLive
+      ? ui(config, lang, 'liveOn', { platform: platforms[0]?.name ?? '' })
+      : ui(config, lang, 'offline')
+    : ui(config, lang, 'checking');
+---
+
+<div
+  class="animate-rise"
+  style="--i:1"
+  data-live-root
+  data-state={initialState}
+  data-mode={status.mode}
+  data-manual={status.manual}
+  data-poll={String(status.pollSeconds)}
+  data-platforms={JSON.stringify(platforms)}
+  data-label-live={ui(config, lang, 'liveOn', { platform: '{platform}' })}
+  data-label-offline={ui(config, lang, 'offline')}
+  data-label-unknown={ui(config, lang, 'unknown')}
+  data-label-checking={ui(config, lang, 'checking')}
+>
+  <a
+    class="live-badge inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[color:var(--text-color)] transition-all duration-300 hover:border-[color:var(--accent)]/60 hover:bg-[color:var(--accent)]/10"
+    href={primaryUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-live-link
+  >
+    <span class="live-dot" aria-hidden="true"></span>
+    <span data-live-label aria-live="polite" aria-atomic="true">{initialLabel}</span>
+  </a>
+</div>
+
+<script>
+  import { checkLiveStatus, type Platform } from '../lib/live';
+
+  const root = document.querySelector<HTMLElement>('[data-live-root]');
+  const label = root?.querySelector<HTMLElement>('[data-live-label]');
+
+  if (root && label) {
+    const mode = root.dataset.mode ?? 'auto';
+    const pollSeconds = Math.max(30, Number(root.dataset.poll ?? 60));
+
+    const platforms: (Platform & { name: string; url: string })[] = JSON.parse(
+      root.dataset.platforms ?? '[]'
+    );
+
+    const liveTemplate = root.dataset.labelLive ?? 'Live on {platform}';
+    const offlineText = root.dataset.labelOffline ?? 'Offline';
+    const unknownText = root.dataset.labelUnknown ?? 'Watch channel';
+    const checkingText = root.dataset.labelChecking ?? 'Checking…';
+
+    const render = (state: 'live' | 'offline' | 'unknown' | 'checking', platformName = '') => {
+      root.dataset.state = state;
+      document.documentElement.dataset.liveState = state;
+
+      if (state === 'live' && platformName) {
+        label.textContent = liveTemplate.replace('{platform}', platformName);
+        const target = platforms.find((p) => p.name === platformName);
+        const link = root.querySelector<HTMLAnchorElement>('[data-live-link]');
+        if (target && link) link.href = target.url;
+        return;
+      }
+
+      label.textContent =
+        state === 'offline' ? offlineText : state === 'checking' ? checkingText : unknownText;
+    };
+
+    if (mode === 'manual') {
+      render(manualState(root.dataset.manual));
+    } else {
+      let timer: number | undefined;
+      let inFlight = false;
+      let lastKnown: 'live' | 'offline' | null = null;
+
+      const poll = async () => {
+        if (inFlight) return;
+        inFlight = true;
+        try {
+          const result = await checkLiveStatus(platforms);
+          // Un fallo puntual no debe borrar un estado ya confirmado.
+          if (result.state === 'unknown' && lastKnown) return;
+          lastKnown = result.state === 'unknown' ? null : result.state;
+          const name = platforms.find((p) => p.id === result.platform)?.name ?? '';
+          render(result.state, name);
+        } catch {
+          if (!lastKnown) render('unknown');
+        } finally {
+          inFlight = false;
+        }
+      };
+
+      const start = () => {
+        if (timer) return;
+        void poll();
+        timer = window.setInterval(poll, pollSeconds * 1000);
+      };
+
+      const stop = () => {
+        if (!timer) return;
+        window.clearInterval(timer);
+        timer = undefined;
+      };
+
+      // No consultar en pestañas ocultas; refrescar al volver.
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stop();
+        else start();
+      });
+
+      if (!document.hidden) start();
+    }
+  }
+
+  function manualState(value?: string): 'live' | 'offline' {
+    return value === 'live' ? 'live' : 'offline';
+  }
+</script>
