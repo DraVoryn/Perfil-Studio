@@ -8,8 +8,8 @@ PublisherSupportUrl: https://github.com/DraVoryn/Perfil-Studio/issues
 Author: DraVoryn
 PackageName: Perfil Studio
 PackageUrl: https://github.com/DraVoryn/Perfil-Studio
-License: Proprietary
-LicenseUrl: https://github.com/DraVoryn/Perfil-Studio
+License: MIT
+LicenseUrl: https://github.com/DraVoryn/Perfil-Studio/blob/master/LICENSE
 Copyright: Copyright © 2026 DraVoryn
 ShortDescription: Local no-code editor for Steam-style Linktree pages.
 Description: Perfil Studio is a local desktop editor for creating, previewing and exporting a Steam-inspired link page as a static site. It supports multiple profiles, bilingual content, local images and music, reusable themes and export to Cloudflare Pages, Netlify or GitHub Pages.
